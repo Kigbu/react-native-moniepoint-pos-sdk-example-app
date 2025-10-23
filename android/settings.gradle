@@ -4,3 +4,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autoli
 rootProject.name = 'TestMoniepointSDK'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// Manual include for react-native-moniepoint-pos-sdk
+include ':react-native-moniepoint-pos-sdk'
+project(':react-native-moniepoint-pos-sdk').projectDir = new File(rootProject.projectDir, '../node_modules/react-native-moniepoint-pos-sdk/android')

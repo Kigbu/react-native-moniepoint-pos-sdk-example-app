@@ -19,3 +19,32 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+
+        // Moniepoint Maven Repository
+        // Reads from local.properties (gitignored) or falls back to gradle.properties
+        def localProperties = new Properties()
+        def localPropertiesFile = rootProject.file('local.properties')
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.withInputStream { localProperties.load(it) }
+        }
+
+        def repoUrl = localProperties.getProperty('moniepointRepoUrl') ?: project.findProperty("moniepointRepoUrl") ?: System.getenv("MONIEPOINT_MAVEN_REPO_URL")
+        def user = localProperties.getProperty('moniepointUsername') ?: project.findProperty("moniepointUsername") ?: System.getenv("MONIEPOINT_MAVEN_REPO_USERNAME")
+        def pass = localProperties.getProperty('moniepointPassword') ?: project.findProperty("moniepointPassword") ?: System.getenv("MONIEPOINT_MAVEN_REPO_PASSWORD")
+
+        if (repoUrl && user && pass) {
+            maven {
+                url repoUrl
+                credentials {
+                    username user
+                    password pass
+                }
+            }
+        }
+    }
+}

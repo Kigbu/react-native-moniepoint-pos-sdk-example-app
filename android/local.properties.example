@@ -1,0 +1,20 @@
+## This file must *NOT* be checked into Version Control Systems,
+# as it contains information specific to your local configuration.
+#
+# Location of the SDK. This is only used by Gradle.
+sdk.dir=/Users/YOUR_USERNAME/Library/Android/sdk
+ndk.dir=/Users/YOUR_USERNAME/Library/Android/sdk/ndk/27.1.12297006
+
+# Moniepoint SDK Credentials
+# Get these from: https://developer.moniepoint.com
+# ⚠️ Replace with your actual credentials
+moniepointRepoUrl=https://open-repository.moniepoint.com/repository/public
+moniepointUsername=your_username_here
+moniepointPassword=your_password_here
+moniepointSdkVersion=1.0.10
+
+# Instructions:
+# 1. Copy this file: cp local.properties.example local.properties
+# 2. Update sdk.dir and ndk.dir with your Android SDK paths
+# 3. Replace the Moniepoint credentials with your actual values from Moniepoint developer portal
+

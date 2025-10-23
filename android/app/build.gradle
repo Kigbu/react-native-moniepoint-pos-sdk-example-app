@@ -116,4 +116,11 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
+    // React Native Moniepoint POS SDK (manually linked)
+    implementation project(':react-native-moniepoint-pos-sdk')
+
+    // Moniepoint POS SDK
+    implementation("com.moniepoint:paap.sdk:1.0.10")
+    implementation 'com.google.code.gson:gson:2.11.0'
 }

@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "react": "19.0.0",
-    "react-native": "0.79.5"
+    "react-native": "0.79.5",
+    "react-native-moniepoint-pos-sdk": "file:../react-native-moniepoint-pos-sdk/react-native-moniepoint-pos-sdk-1.0.1.tgz"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

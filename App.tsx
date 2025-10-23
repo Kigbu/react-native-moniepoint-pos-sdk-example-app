@@ -1,130 +1,193 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import React from 'react';
-import type {PropsWithChildren} from 'react';
+import React, { useState } from 'react';
 import {
+  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
-  useColorScheme,
+  TouchableOpacity,
   View,
+  Alert,
 } from 'react-native';
-
-import {
-  Colors,
-  DebugInstructions,
-  Header,
-  LearnMoreLinks,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
-
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
-
-function Section({children, title}: SectionProps): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-  return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
-  );
-}
+import MoniepointPosSdk, { ReceiptItemType } from 'react-native-moniepoint-pos-sdk';
 
 function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
+  const [terminalInfo, setTerminalInfo] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
 
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
+  const handleGetTerminalInfo = async () => {
+    try {
+      setLoading(true);
+      const info = await MoniepointPosSdk.getTerminalData();
+      setTerminalInfo(info);
+      Alert.alert('Success', `Terminal ID: ${info.terminalId}`);
+    } catch (error: any) {
+      Alert.alert('Error', error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  /*
-   * To keep the template simple and small we're adding padding to prevent view
-   * from rendering under the System UI.
-   * For bigger apps the recommendation is to use `react-native-safe-area-context`:
-   * https://github.com/AppAndFlow/react-native-safe-area-context
-   *
-   * You can read more about it here:
-   * https://github.com/react-native-community/discussions-and-proposals/discussions/827
-   */
-  const safePadding = '5%';
+  const handleMakePayment = async () => {
+    try {
+      setLoading(true);
+      // Process ₦100 payment
+      const result = await MoniepointPosSdk.makeCardPayment('100');
+
+      Alert.alert('Payment Result', result);
+
+      // Print receipt after successful payment
+      await handlePrintReceipt();
+    } catch (error: any) {
+      Alert.alert('Payment Failed', error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePrintReceipt = async () => {
+    try {
+      setLoading(true);
+
+      // Generate a simple base64 logo (small square)
+      // This is a tiny 1x1 transparent PNG - replace with your actual logo
+      const simpleLogo = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+      const receipt = [
+        // ✅ NEW: IMAGE type - Company logo
+        { type: ReceiptItemType.IMAGE, value: simpleLogo },
+        { type: ReceiptItemType.SPACING },
+        // ✅ NEW: LABEL type - Center-aligned text
+        { type: ReceiptItemType.LABEL, value: 'TEST STORE LIMITED' },
+        { type: ReceiptItemType.LABEL, value: '123 Main Street, Lagos' },
+        { type: ReceiptItemType.LABEL, value: 'Tel: +234-XXX-XXXX' },
+        { type: ReceiptItemType.SPACING },
+        { type: ReceiptItemType.SEPARATOR },
+        // TITLE type - Bold header
+        { type: ReceiptItemType.TITLE, value: 'PAYMENT RECEIPT' },
+        { type: ReceiptItemType.SEPARATOR },
+        { type: ReceiptItemType.SPACING },
+        // KEY_VALUE type - Payment details
+        { type: ReceiptItemType.KEY_VALUE, key: 'Amount:', value: '₦10.00' },
+        { type: ReceiptItemType.KEY_VALUE, key: 'Status:', value: 'PAID' },
+        { type: ReceiptItemType.KEY_VALUE, key: 'Date:', value: new Date().toLocaleDateString() },
+        { type: ReceiptItemType.KEY_VALUE, key: 'Time:', value: new Date().toLocaleTimeString() },
+        { type: ReceiptItemType.KEY_VALUE, key: 'Receipt No:', value: 'RCT-' + Date.now() },
+        { type: ReceiptItemType.SPACING },
+        { type: ReceiptItemType.SEPARATOR },
+        { type: ReceiptItemType.SPACING },
+        // QR code with receipt URL
+        { type: ReceiptItemType.QR, value: 'https://example.com/receipt/123' },
+        { type: ReceiptItemType.SPACING },
+        // ✅ NEW: LABEL for footer text
+        { type: ReceiptItemType.LABEL, value: 'Thank you for your business!' },
+        { type: ReceiptItemType.LABEL, value: 'Powered by Moniepoint SDK' },
+      ];
+
+      await MoniepointPosSdk.printReceipt(receipt);
+      Alert.alert('Success', 'Receipt printed with logo and centered text!');
+    } catch (error: any) {
+      Alert.alert('Print Error', error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <View style={backgroundStyle}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        style={backgroundStyle}>
-        <View style={{paddingRight: safePadding}}>
-          <Header/>
-        </View>
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-            paddingHorizontal: safePadding,
-            paddingBottom: safePadding,
-          }}>
-          <Section title="Step One">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
-        </View>
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.title}>Moniepoint POS SDK Test</Text>
+
+        {terminalInfo && (
+          <View style={styles.infoBox}>
+            <Text style={styles.infoText}>Terminal ID: {terminalInfo.terminalId}</Text>
+            <Text style={styles.infoText}>Serial No: {terminalInfo.serialNo}</Text>
+            <Text style={styles.infoText}>Model: {terminalInfo.model}</Text>
+          </View>
+        )}
+
+        <TouchableOpacity
+          style={[styles.button, loading && styles.buttonDisabled]}
+          onPress={handleGetTerminalInfo}
+          disabled={loading}>
+          <Text style={styles.buttonText}>Get Terminal Info</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button, loading && styles.buttonDisabled]}
+          onPress={handleMakePayment}
+          disabled={loading}>
+          <Text style={styles.buttonText}>Make Payment (₦100)</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button, styles.buttonSecondary, loading && styles.buttonDisabled]}
+          onPress={handlePrintReceipt}
+          disabled={loading}>
+          <Text style={styles.buttonText}>Print Receipt (with Logo & Labels)</Text>
+        </TouchableOpacity>
+
+        {loading && <Text style={styles.loadingText}>Processing...</Text>}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
   },
-  sectionTitle: {
+  scrollContent: {
+    padding: 20,
+  },
+  title: {
     fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 30,
+    color: '#333',
+  },
+  infoBox: {
+    backgroundColor: '#fff',
+    padding: 15,
+    borderRadius: 8,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 5,
+  },
+  button: {
+    backgroundColor: '#007AFF',
+    padding: 15,
+    borderRadius: 8,
+    marginBottom: 15,
+    alignItems: 'center',
+  },
+  buttonSecondary: {
+    backgroundColor: '#34C759',
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
     fontWeight: '600',
   },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  highlight: {
-    fontWeight: '700',
+  loadingText: {
+    textAlign: 'center',
+    marginTop: 20,
+    fontSize: 14,
+    color: '#666',
   },
 });
 

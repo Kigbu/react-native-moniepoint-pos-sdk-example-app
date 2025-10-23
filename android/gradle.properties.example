@@ -1,0 +1,34 @@
+# Project-wide Gradle settings.
+
+# This option makes the build faster but is only partially honored by AGP.
+org.gradle.configureondemand=true
+
+# This option limits memory consumption for the build
+org.gradle.jvmargs=-Xmx4g -XX:+HeapDumpOnOutOfMemoryError
+
+# Use AndroidX libraries
+android.useAndroidX=true
+
+# Automatically convert third-party libraries to use AndroidX
+android.enableJetifier=true
+
+# Enable Hermes JS engine
+hermesEnabled=true
+
+# Enable new architecture
+newArchEnabled=true
+
+# Moniepoint Repository Configuration
+# ⚠️ IMPORTANT: Replace with your actual Moniepoint credentials
+# Get credentials from: https://developer.moniepoint.com
+moniepointRepoUrl=https://open-repository.moniepoint.com/repository/public
+moniepointUsername=YOUR_MONIEPOINT_USERNAME_HERE
+moniepointPassword=YOUR_MONIEPOINT_PASSWORD_HERE
+moniepointSdkVersion=1.0.10
+
+# 📝 Instructions:
+# 1. Copy this file to gradle.properties: cp gradle.properties.example gradle.properties
+# 2. Replace YOUR_MONIEPOINT_USERNAME_HERE with your actual username
+# 3. Replace YOUR_MONIEPOINT_PASSWORD_HERE with your actual password
+# 4. Never commit gradle.properties to version control!
+
